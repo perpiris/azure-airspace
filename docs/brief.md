@@ -10,6 +10,8 @@ Azure Airspace is a backend service that exposes information about an airport to
 - The airport identity (`AirportInfo:Code`, `Name`, `TimeZone`) is validated at startup, so the service refuses to start without it.
 - Structured logging (Serilog), tagged with the airport code as `ServiceName`.
 - OpenAPI document and Swagger UI, in Development only.
+- A SQL Server database through EF Core (no tables yet), with liveness (`/health/live`) and readiness (`/health/ready`, which checks the database) endpoints.
+- A Docker image, and a `compose.yaml` that runs the API and SQL Server together locally.
 - Integration tests against the real API, and CI on pull requests to `master`.
 
 ## Planned or implied
@@ -17,15 +19,15 @@ Azure Airspace is a backend service that exposes information about an airport to
 These are signalled in the code but not yet built:
 
 - Telemetry that uses the airport code as the service name (`Program.cs` comment).
-- An Infrastructure layer for external dependencies (`AddInfrastructure()` exists but is empty and not wired up).
+- A migration step for non-Development environments.
 - A domain model (the Domain project is empty).
 
 ## Open questions
 
 - What does the central command app need beyond basic airport info?
-- How will instances be deployed and discovered (Azure hosting model, one deployment per airport)?
+- Which Azure service will host the containers, and how does the central command app discover each airport's instance?
 - Authentication and authorization between the central command app and airport services. `UseAuthorization()` is in the pipeline, but no scheme is configured.
 
 ## Technology
 
-.NET 10 (LTS), ASP.NET Core controllers, Serilog, xunit v3 on Microsoft.Testing.Platform, GitHub Actions. See [the ADRs](adr/README.md) for the reasoning.
+.NET 10 (LTS), ASP.NET Core controllers, EF Core on SQL Server, Docker, Serilog, xunit v3 on Microsoft.Testing.Platform, GitHub Actions. See [the ADRs](adr/README.md) for the reasoning.

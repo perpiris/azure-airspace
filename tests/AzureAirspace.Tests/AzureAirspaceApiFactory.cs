@@ -22,9 +22,13 @@ public sealed class AzureAirspaceApiFactory : WebApplicationFactory<Program>, IA
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
+        // Not Development: that environment migrates the database on startup, and tests run without one.
         builder
+            .UseEnvironment("Testing")
             .UseSetting("AirportInfo:Code", "TST")
             .UseSetting("AirportInfo:Name", "Test Airport")
-            .UseSetting("AirportInfo:TimeZone", "Europe/Athens");
+            .UseSetting("AirportInfo:TimeZone", "Europe/Athens")
+            // Nothing listens on port 1, so readiness reports the database as unreachable.
+            .UseSetting("ConnectionStrings:Database", "Server=localhost,1;Database=AzureAirspace;Connect Timeout=1;TrustServerCertificate=True");
     }
 }

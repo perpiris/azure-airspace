@@ -1,6 +1,10 @@
 using System.Globalization;
 using AzureAirspace.Application;
 using AzureAirspace.Application.Airport;
+using AzureAirspace.Infrastructure;
+using AzureAirspace.Infrastructure.Persistence;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Serilog;
 using Serilog.Sinks.SystemConsole.Themes;
@@ -17,6 +21,11 @@ try
     builder.Services.AddOpenApi();
 
     builder.Services.AddApplication();
+    builder.Services.AddInfrastructure(builder.Configuration);
+
+    // Checks tagged "ready" run on the readiness probe only; liveness runs no checks.
+    builder.Services.AddHealthChecks()
+        .AddDbContextCheck<AzureAirspaceDbContext>("database", tags: ["ready"]);
 
     builder.Services.AddOptions<AirportInfoOptions>()
         .Bind(builder.Configuration.GetSection("AirportInfo"))
@@ -40,6 +49,9 @@ try
 
     if (app.Environment.IsDevelopment())
     {
+        using IServiceScope scope = app.Services.CreateScope();
+        await scope.ServiceProvider.GetRequiredService<AzureAirspaceDbContext>().Database.MigrateAsync();
+
         app.MapOpenApi();
         app.UseSwaggerUI(options => options.SwaggerEndpoint("/openapi/v1.json", "Azure Airspace API v1"));
     }
@@ -47,7 +59,10 @@ try
     app.UseAuthorization();
     app.MapControllers();
 
-    app.Run();
+    app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
+    app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains("ready") });
+
+    await app.RunAsync();
     return 0;
 }
 catch (Exception exception) when (exception is not HostAbortedException)
