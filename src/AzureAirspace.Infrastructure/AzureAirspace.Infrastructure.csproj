@@ -1,0 +1,7 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\AzureAirspace.Application\AzureAirspace.Application.csproj" />
+  </ItemGroup>
+
+</Project>

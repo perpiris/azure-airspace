@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" />
+    <PackageReference Include="Serilog.AspNetCore" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AzureAirspace.Application\AzureAirspace.Application.csproj" />
+    <ProjectReference Include="..\AzureAirspace.Infrastructure\AzureAirspace.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>
