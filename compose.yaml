@@ -12,9 +12,12 @@ services:
       AirportInfo__Code: ATH
       AirportInfo__Name: Athens International Airport
       AirportInfo__TimeZone: Europe/Athens
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://lgtm:4317
     depends_on:
       sqlserver:
         condition: service_healthy
+      lgtm:
+        condition: service_started
 
   sqlserver:
     image: mcr.microsoft.com/mssql/server:2025-latest
@@ -31,6 +34,22 @@ services:
       timeout: 5s
       retries: 10
       start_period: 20s
+
+  # Grafana (http://localhost:3000, admin/admin) with an OpenTelemetry Collector in front of
+  # Tempo (traces), Prometheus (metrics) and Loki (logs). OTLP on 4317 (gRPC) and 4318 (HTTP).
+  lgtm:
+    image: grafana/otel-lgtm:0.42.0
+    ports:
+      - "3000:3000"
+      - "4317:4317"
+      - "4318:4318"
+    environment:
+      # The errors dashboard is the first thing Grafana shows.
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /azure-airspace/dashboards/errors.json
+    volumes:
+      # Dashboards as code: loaded from the repo at startup (grafana/dashboards.yaml).
+      - ./grafana/dashboards.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/azure-airspace.yaml:ro
+      - ./grafana/dashboards:/azure-airspace/dashboards:ro
 
 volumes:
   sqlserver-data:

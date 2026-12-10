@@ -8,6 +8,7 @@ New ADRs: copy [template.md](template.md) and use the next number. When a new de
 | 0002 | [One service instance per airport](0002-one-instance-per-airport.md) |
 | 0003 | [Single shared test host](0003-single-shared-test-host.md) |
 | 0004 | [Docker and SQL Server](0004-docker-and-sql-server.md) |
+| 0005 | [OpenTelemetry and Grafana](0005-opentelemetry-and-grafana.md) |
 
 ## Changes so far
 

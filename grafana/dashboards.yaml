@@ -1,0 +1,9 @@
+# Grafana loads every dashboard JSON in grafana/dashboards/ at startup (mounted by compose.yaml).
+# To change one: edit it in Grafana, export its JSON (Edit → Settings → JSON Model) and replace the file.
+apiVersion: 1
+
+providers:
+  - name: "Azure Airspace"
+    type: file
+    options:
+      path: /azure-airspace/dashboards
