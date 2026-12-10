@@ -15,6 +15,7 @@ A new backend service needs a runtime, an API style, and a code structure that k
 - Built-in OpenAPI, with Swagger UI in Development only.
 - Serilog for logging: a bootstrap logger, then the full logger configured from the `Serilog` config section, with request logging.
 - xunit v3 on Microsoft.Testing.Platform.
+- SQL Server through EF Core, packaged and run with Docker (see ADR-0004).
 - GitHub Actions CI on pull requests to `master`: build, tests, and a whitespace check.
 
 **Architecture**
@@ -32,4 +33,4 @@ A new backend service needs a runtime, an API style, and a code structure that k
 
 - Cross-cutting concerns go in ASP.NET Core middleware or filters, not in mediator pipeline behaviours.
 - New code must satisfy the analyzers up front (no `var`, no unused usings, and so on).
-- Domain and Infrastructure are empty for now, and `AddInfrastructure()` is not yet called from `Program.cs`.
+- The Domain project is empty for now.

@@ -22,3 +22,6 @@ jobs:
 
       - name: Check whitespace
         run: dotnet format whitespace AzureAirspace.slnx --verify-no-changes
+
+      - name: Build Docker image
+        run: docker build --file src/AzureAirspace.Api/Dockerfile .

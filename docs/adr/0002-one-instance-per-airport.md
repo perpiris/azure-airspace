@@ -14,4 +14,4 @@ The central command app talks to many airports. Each airport's service has to kn
 
 ## Consequences
 
-`appsettings.json` carries no airport values, so every environment must supply them. Development uses ATH.
+`appsettings.json` carries no airport values, so every environment must supply them. Development uses ATH. In containers, they come from environment variables (ADR-0004).
