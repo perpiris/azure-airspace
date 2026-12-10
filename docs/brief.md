@@ -11,14 +11,14 @@ Azure Airspace is a backend service that exposes information about an airport to
 - Structured logging (Serilog), tagged with the airport code as `ServiceName`.
 - OpenAPI document and Swagger UI, in Development only.
 - A SQL Server database through EF Core (no tables yet), with liveness (`/health/live`) and readiness (`/health/ready`, which checks the database) endpoints.
-- A Docker image, and a `compose.yaml` that runs the API and SQL Server together locally.
+- OpenTelemetry traces, metrics and logs over OTLP, with the airport code as the service name. Locally they go to Grafana (`grafana/otel-lgtm` in `compose.yaml`).
+- A Docker image, and a `compose.yaml` that runs the API, SQL Server and Grafana together locally.
 - Integration tests against the real API, and CI on pull requests to `master`.
 
 ## Planned or implied
 
 These are signalled in the code but not yet built:
 
-- Telemetry that uses the airport code as the service name (`Program.cs` comment).
 - A migration step for non-Development environments.
 - A domain model (the Domain project is empty).
 
@@ -30,4 +30,4 @@ These are signalled in the code but not yet built:
 
 ## Technology
 
-.NET 10 (LTS), ASP.NET Core controllers, EF Core on SQL Server, Docker, Serilog, xunit v3 on Microsoft.Testing.Platform, GitHub Actions. See [the ADRs](adr/README.md) for the reasoning.
+.NET 10 (LTS), ASP.NET Core controllers, EF Core on SQL Server, Docker, Serilog, OpenTelemetry with Grafana, xunit v3 on Microsoft.Testing.Platform, GitHub Actions. See [the ADRs](adr/README.md) for the reasoning.

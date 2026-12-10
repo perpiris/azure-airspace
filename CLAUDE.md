@@ -11,7 +11,7 @@ dotnet build AzureAirspace.slnx
 dotnet test --solution AzureAirspace.slnx
 dotnet run --project src/AzureAirspace.Api                 # http://localhost:5180, Swagger UI at /swagger in Development
                                                            # needs SQL Server (docker compose up -d sqlserver) and the connection string in user secrets
-docker compose up --build                                  # API (http://localhost:8080) + SQL Server; SA password from .env (MSSQL_SA_PASSWORD)
+docker compose up --build                                  # API (http://localhost:8080) + SQL Server + Grafana (http://localhost:3000); SA password from .env (MSSQL_SA_PASSWORD)
 
 # Single test / class (xunit v3 filters)
 dotnet test --project tests/AzureAirspace.Tests --filter-method "*GetAirportInfoReturnsConfiguredAirport"
@@ -42,13 +42,13 @@ Clean-architecture layout under `src/`:
 - **Domain** — no dependencies (currently empty).
 - **Application** — depends on Domain. Features are organized as vertical slices: `Airport/GetAirportInfo/` holds a plain handler class (`GetAirportInfoHandler`, no mediator library) plus its result record. Services are registered in `DependencyInjection.AddApplication()`. Time comes from an injected `TimeProvider`, not `DateTime.Now`.
 - **Infrastructure** — depends on Application. `AddInfrastructure(configuration)` registers the EF Core `AzureAirspaceDbContext` (SQL Server, connection string `ConnectionStrings:Database`). Entity configurations go in their own `IEntityTypeConfiguration<T>` classes in this project; the DbContext picks them up via `ApplyConfigurationsFromAssembly`.
-- **Api** — ASP.NET Core controllers. Controllers take handlers via `[FromServices]` and map Application results to API contracts in `Contracts/Responses/` (e.g. `AirportInfoResponse.From(...)`); Application types are not returned directly.
+- **Api** — ASP.NET Core controllers. Controllers take handlers via `[FromServices]` and map Application results to API contracts in `Contracts/Responses/` (e.g. `AirportInfoResponse.From(...)`); Application types are not returned directly. Service registration and middleware/endpoint setup live in `Extensions/` (`ServiceCollectionExtensions`, `WebApplicationExtensions`); `Program.cs` keeps only the chain of `Add…` calls and the middleware order.
 
 Each deployment represents one airport: `AirportInfoOptions` (config section `AirportInfo`: `Code`, `Name`, `TimeZone` as an IANA id) is validated on start, and `Code` is used as the Serilog `ServiceName` property. Development values are in `appsettings.Development.json`; `appsettings.json` has none, so a non-Development run needs them supplied.
 
 Migrations are applied at startup **only in Development**; other environments are meant to run them as a separate step. Health: `/health/live` runs no checks (process is up); `/health/ready` runs checks tagged `"ready"` (currently the database). Tag new dependency checks `"ready"`, never put them on liveness. Requests to `/health/*` are logged at Verbose so probes don't flood the request log. See `docs/adr/` for the decisions behind the design.
 
-Logging is Serilog: a static bootstrap logger in `Program.cs`, then the full logger configured from the `Serilog` config section.
+Logging is Serilog: a static bootstrap logger in `Program.cs`, then the full logger configured from the `Serilog` config section. Serilog also forwards events to OpenTelemetry (`writeToProviders`). OpenTelemetry (traces, metrics, logs) exports over OTLP only when `OTEL_EXPORTER_OTLP_ENDPOINT` is set; `service.name` is the airport code (ADR-0005).
 
 ## Tests
 
