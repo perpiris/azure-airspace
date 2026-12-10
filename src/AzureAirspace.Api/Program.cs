@@ -5,7 +5,6 @@ using AzureAirspace.Infrastructure;
 using Serilog;
 using Serilog.Sinks.SystemConsole.Themes;
 
-// Logs startup failures before the real logger exists; AddSerilogLogging replaces it once the host is built.
 Log.Logger = new LoggerConfiguration()
     .WriteTo.Console(formatProvider: CultureInfo.InvariantCulture, theme: AnsiConsoleTheme.Code)
     .CreateBootstrapLogger();
@@ -27,10 +26,9 @@ try
 
     await app.ApplyMigrationsInDevelopmentAsync();
 
-    // The middleware order matters, so it stays here where it can be read top to bottom.
-    app.UseRequestLogging();    // outermost, so it logs the final status code (after exceptions become ProblemDetails)
-    app.UseExceptionHandler();  // catches exceptions from everything after it
-    app.UseApiDocumentation();  // OpenAPI and Swagger UI, Development only
+    app.UseRequestLogging();
+    app.UseExceptionHandler();
+    app.UseApiDocumentation();
     app.UseAuthorization();
     app.MapControllers();
     app.MapHealthEndpoints();
