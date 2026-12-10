@@ -1,4 +1,5 @@
 using System.Globalization;
+using AzureAirspace.Api.ExceptionHandling;
 using AzureAirspace.Application;
 using AzureAirspace.Application.Airport;
 using AzureAirspace.Infrastructure;
@@ -19,6 +20,8 @@ try
 
     builder.Services.AddControllers();
     builder.Services.AddOpenApi();
+    builder.Services.AddProblemDetails();
+    builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
     builder.Services.AddApplication();
     builder.Services.AddInfrastructure(builder.Configuration);
@@ -45,7 +48,9 @@ try
 
     WebApplication app = builder.Build();
 
+    // TODO: log /health/* requests at Verbose so orchestrator probes don't flood the request log.
     app.UseSerilogRequestLogging();
+    app.UseExceptionHandler();
 
     if (app.Environment.IsDevelopment())
     {
